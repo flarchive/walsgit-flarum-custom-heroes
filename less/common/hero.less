@@ -1,0 +1,557 @@
+// The hero is the container of its own queries, so that heights follow the
+// width of the hero rather than the window (this also makes the admin
+// preview behave like the forum). Breakpoints are Flarum's.
+.wch-Hero {
+  container-type: inline-size;
+
+  // A fixed height (unless Flarum's default), so that the hero does not
+  // change with its text. On the inner container rather than on the header,
+  // so that the core slide-up animation can still collapse the header.
+  > .container {
+    height: var(--wch-height-mobile, auto);
+  }
+}
+
+@container (min-width: @screen-tablet) {
+  .wch-Hero > .container {
+    height: var(--wch-height-tablet, auto);
+  }
+}
+
+@container (min-width: @screen-desktop) {
+  .wch-Hero > .container {
+    height: var(--wch-height-desktop, auto);
+  }
+}
+
+// Flarum's height on the home hero: never lower than a tag hero (padding,
+// one title line and the always present subtitle margin), so that it does
+// not shrink without text. A taller welcome banner keeps its own height.
+.wch-Hero--global:not(.wch-Hero--fixedHeight) > .container {
+  min-height: calc(40px + 1.5 * var(--wch-title-size-mobile, 16px) + 8px);
+}
+
+@container (min-width: @screen-tablet) {
+  .wch-Hero--global:not(.wch-Hero--fixedHeight) > .container {
+    min-height: calc(70px + 1.5 * var(--wch-title-size, 22px) + 8px);
+  }
+}
+
+// Background image and overlay, under the content. From bottom to top: hero
+// color (visible while the image loads), image, overlay, content.
+.wch-Hero--image,
+.wch-Hero--overlay {
+  position: relative;
+  overflow: hidden;
+
+  > .container {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.wch-Hero-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--wch-bg-position, center center);
+}
+
+.wch-Hero--overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--wch-overlay);
+  pointer-events: none;
+}
+
+// Text style. Doubled class to win over the core `.Hero` rules wherever
+// this file is loaded. Sizes are set for mobile, then for wider heroes.
+// (fof/polls titles are `h2.Hero-title`.)
+.wch-Hero.wch-Hero--text {
+  h1,
+  .Hero-title {
+    font-size: var(--wch-title-size-mobile);
+  }
+
+  .Hero-subtitle {
+    font-size: var(--wch-subtitle-size-mobile);
+  }
+}
+
+// The text block takes the free height to place itself (text style) or to
+// shrink in it (fixed height); the close button leaves the flow, where the
+// core puts it, so that it does not push the text down.
+.wch-Hero.wch-Hero--text,
+.wch-Hero.wch-Hero--fixedHeight {
+  > .container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    // Keeps the width of the core (auto margins would shrink it).
+    > :not(.Hero-close) {
+      width: 100%;
+    }
+  }
+
+  .Hero-close {
+    position: absolute;
+    top: 10px;
+    right: 5px;
+    margin: 0;
+  }
+}
+
+@container (min-width: @screen-tablet) {
+  .wch-Hero.wch-Hero--text {
+    h1,
+    .Hero-title {
+      font-size: var(--wch-title-size);
+    }
+
+    .Hero-subtitle {
+      font-size: var(--wch-subtitle-size);
+    }
+  }
+
+  .wch-Hero.wch-Hero--text,
+  .wch-Hero.wch-Hero--fixedHeight {
+    .Hero-close {
+      top: 30px;
+      right: 15px;
+    }
+  }
+}
+
+.wch-Hero--textColor.wch-Hero {
+  color: var(--wch-text-color);
+}
+
+.wch-Hero--vAlign-middle > .container > :not(.Hero-close) {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.wch-Hero--vAlign-bottom > .container > :not(.Hero-close) {
+  margin-top: auto;
+}
+
+// The narrow text block moves to the side of the hero, not only its lines.
+.wch-Hero.wch-Hero--align-left {
+  text-align: left;
+
+  .containerNarrow {
+    margin-left: 0;
+  }
+}
+
+.wch-Hero.wch-Hero--align-right {
+  text-align: right;
+
+  .containerNarrow {
+    margin-right: 0;
+  }
+}
+
+// Flarum's tag icon (before the tag name) and description.
+.TagHero.wch-Hero--noTagIcon .Hero-title > .icon,
+.TagHero.wch-Hero--noTagDescription .Hero-subtitle {
+  display: none;
+}
+
+// Logo next to the text: both are placed together, like the text alone
+// (centered by default, or by the text alignment).
+.wch-Hero-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.wch-Hero--align-left .wch-Hero-group {
+  justify-content: flex-start;
+}
+
+.wch-Hero--align-right .wch-Hero-group {
+  justify-content: flex-end;
+}
+
+.wch-Hero-groupText {
+  min-width: 0;
+
+  // No text: the logo alone, centered without the gap.
+  &:empty {
+    display: none;
+  }
+}
+
+.wch-Hero-logo {
+  flex: none;
+  width: auto;
+  max-width: 40%;
+  height: calc(var(--wch-logo-height) * 0.75);
+  object-fit: contain;
+}
+
+.wch-Hero--logo-right .wch-Hero-logo {
+  order: 1;
+}
+
+.wch-Hero--logoHideMobile .wch-Hero-logo {
+  display: none;
+}
+
+// Above the title, or instead of it: the logo on top of the text, placed by
+// the text alignment.
+.wch-Hero--logo-above,
+.wch-Hero--logo-title {
+  .wch-Hero-group {
+    flex-direction: column;
+    // From the top: with a fixed height, the text is cut at the bottom, never the logo.
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  &.wch-Hero--align-left .wch-Hero-group {
+    align-items: flex-start;
+  }
+
+  &.wch-Hero--align-right .wch-Hero-group {
+    align-items: flex-end;
+  }
+
+  .wch-Hero-logo {
+    max-width: 100%;
+  }
+}
+
+// Instead of the title: still read by screen readers. Shown again on mobile
+// when the logo is hidden there. (Discussion titles are not `.Hero-title`:
+// the logo goes above them. fof/pages titles are `.PageHero-title`.)
+.wch-visually-hidden() {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wch-Hero.wch-Hero--logo-title:not(.wch-Hero--logoHideMobile) :is(.Hero-title, .PageHero-title) {
+  .wch-visually-hidden();
+}
+
+// With a fixed height, the logo never overflows the hero.
+.wch-Hero--fixedHeight .wch-Hero-logo {
+  max-height: calc(var(--wch-height-mobile) - 40px);
+}
+
+// Above (or instead of) the title: room is left for a line of text below it.
+.wch-Hero--fixedHeight.wch-Hero--logo-above .wch-Hero-logo,
+.wch-Hero--fixedHeight.wch-Hero--logo-title .wch-Hero-logo {
+  max-height: calc(var(--wch-height-mobile) - 70px);
+}
+
+@container (min-width: @screen-tablet) {
+  .wch-Hero-logo {
+    height: var(--wch-logo-height);
+  }
+
+  .wch-Hero--logoHideMobile .wch-Hero-logo {
+    display: block;
+  }
+
+  .wch-Hero.wch-Hero--logo-title :is(.Hero-title, .PageHero-title) {
+    .wch-visually-hidden();
+  }
+
+  .wch-Hero--fixedHeight .wch-Hero-logo {
+    max-height: calc(var(--wch-height-tablet) - 70px);
+  }
+
+  .wch-Hero--fixedHeight.wch-Hero--logo-above .wch-Hero-logo,
+  .wch-Hero--fixedHeight.wch-Hero--logo-title .wch-Hero-logo {
+    max-height: calc(var(--wch-height-tablet) - 110px);
+  }
+}
+
+@container (min-width: @screen-desktop) {
+  .wch-Hero--fixedHeight .wch-Hero-logo {
+    max-height: calc(var(--wch-height-desktop) - 70px);
+  }
+
+  .wch-Hero--fixedHeight.wch-Hero--logo-above .wch-Hero-logo,
+  .wch-Hero--fixedHeight.wch-Hero--logo-title .wch-Hero-logo {
+    max-height: calc(var(--wch-height-desktop) - 110px);
+  }
+}
+
+// Plain text, with its line breaks.
+.wch-Hero-message {
+  white-space: pre-line;
+}
+
+// Fixed height: long texts are cut rather than making the hero taller.
+.wch-Hero--fixedHeight {
+  > .container {
+    overflow: hidden;
+  }
+
+  .Hero-title,
+  .PageHero-title,
+  .Hero-subtitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .Hero-title,
+  .PageHero-title {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .Hero-subtitle {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
+// Buttons and social icons, in one slot per placement: a corner of the
+// hero, over everything (no space taken), or below the text. In a slot,
+// buttons come first, then icons.
+.wch-Hero--corners {
+  position: relative;
+}
+
+.wch-Hero-slot {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &--top-left,
+  &--bottom-left {
+    left: 5px;
+    align-items: flex-start;
+  }
+
+  &--top-right,
+  &--bottom-right {
+    right: 5px;
+    align-items: flex-end;
+  }
+
+  &--top-left,
+  &--top-right {
+    top: 5px;
+  }
+
+  &--bottom-left,
+  &--bottom-right {
+    bottom: 5px;
+  }
+
+  &--below-text {
+    position: static;
+    align-items: center;
+    margin-top: 10px;
+  }
+}
+
+.wch-Hero--align-left .wch-Hero-slot--below-text {
+  align-items: flex-start;
+}
+
+.wch-Hero--align-right .wch-Hero-slot--below-text {
+  align-items: flex-end;
+}
+
+// The close button of the welcome banner, moved below the top right corner
+// content. Doubled class to win over the other close button rules.
+.wch-Hero.wch-Hero .wch-Hero-slot > .Hero-close {
+  position: static;
+  float: none;
+  margin: 0;
+}
+
+// The ✕ (welcome banner, deck) sits over the top right corner: a wide logo
+// must not run under it. Both sides when centered, to stay centered.
+.wch-Hero:has(.Hero-close) .wch-Hero-group {
+  padding-right: 30px;
+}
+
+.wch-Hero:has(.Hero-close):not(.wch-Hero--align-left, .wch-Hero--align-right) .wch-Hero-group {
+  padding-left: 30px;
+}
+
+// On mobile, a part can be hidden, or shown below the text instead of its corner.
+@wch-mobile-max: (@screen-tablet - 1px);
+
+@container (max-width: @wch-mobile-max) {
+  .wch-Hero-hideMobile {
+    display: none !important;
+  }
+
+  // Slightly smaller buttons on mobile (desktop and tablet share their sizes).
+  .wch-HeroButton {
+    &.wch-HeroButton--s {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    &.wch-HeroButton--m {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    &.wch-HeroButton--l {
+      padding: 9px 18px;
+      font-size: 14px;
+    }
+  }
+}
+
+@container (min-width: @screen-tablet) {
+  .wch-Hero-mobileOnly {
+    display: none !important;
+  }
+}
+
+.wch-HeroButtons {
+  display: flex;
+  flex-wrap: wrap;
+  // Each size keeps its own height.
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+// Flarum buttons, with their own sizes and optional colors (through the
+// variables of Flarum's button styles, so that hover still works).
+.wch-HeroButton {
+  &--s {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  &--l {
+    padding: 12px 24px;
+    font-size: 16px;
+  }
+
+  &--outline {
+    --button-color: currentColor;
+    --button-bg: transparent;
+    --button-bg-hover: ~"color-mix(in srgb, currentColor 15%, transparent)";
+    --button-bg-active: ~"color-mix(in srgb, currentColor 25%, transparent)";
+    color: inherit;
+    border: 2px solid;
+  }
+
+  &--bg {
+    --button-bg: var(--wch-button-bg);
+    --button-bg-hover: ~"color-mix(in srgb, var(--wch-button-bg), #000 10%)";
+    --button-bg-active: ~"color-mix(in srgb, var(--wch-button-bg), #000 20%)";
+  }
+
+  &--color {
+    --button-color: var(--wch-button-color);
+    color: var(--wch-button-color);
+  }
+}
+
+.wch-Socials {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--wch-socials-size);
+  line-height: 1;
+}
+
+// Padded to a touch target of at least 24 px.
+.wch-Socials-link {
+  display: block;
+  padding: 5px;
+  color: var(--wch-socials-color, inherit);
+
+  &:hover,
+  &:focus {
+    color: var(--wch-socials-color, inherit);
+    text-decoration: none;
+    opacity: 0.75;
+  }
+}
+
+// Fixed height: the icons stay visible, the text is cut first. Each level
+// shrinks into the height of the one above.
+.wch-Hero--fixedHeight {
+  > .container > :not(.Hero-close) {
+    min-height: 0;
+  }
+
+  .wch-Hero-groupText {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+  }
+
+  .wch-Hero-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    > :not(.wch-Hero-slot) {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    > .wch-Hero-slot {
+      flex: none;
+    }
+  }
+}
+
+// Tags of a discussion (flarum/tags puts its title on its own line, below
+// them). Hidden: the title is back inline, like in Flarum without tags.
+.DiscussionHero.wch-Hero--tags-hidden .DiscussionHero-items {
+  > .item-tags {
+    display: none;
+  }
+
+  > .item-title {
+    display: inline-block;
+    margin-top: 0;
+  }
+}
+
+// Below the title: still right next to it (before what is below the text),
+// with the badges, following the text alignment.
+.DiscussionHero.wch-Hero--tags-below .DiscussionHero-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 10px;
+
+  > .item-title {
+    order: -1;
+    flex-basis: 100%;
+    margin-top: 0;
+  }
+}
+
+.DiscussionHero.wch-Hero--tags-below.wch-Hero--align-left .DiscussionHero-items {
+  justify-content: flex-start;
+}
+
+.DiscussionHero.wch-Hero--tags-below.wch-Hero--align-right .DiscussionHero-items {
+  justify-content: flex-end;
+}

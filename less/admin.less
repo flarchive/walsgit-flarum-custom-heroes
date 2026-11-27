@@ -1,0 +1,925 @@
+// The forum's hero rendering, for the live preview.
+@import "common/hero";
+
+.wch-HeroesPage-body {
+  max-width: 900px;
+}
+
+.wch-HeroesPage-scope {
+  margin-bottom: 25px;
+
+  .Select {
+    max-width: ~"min(420px, 100%)";
+  }
+
+  // Long target names: the list shrinks to the screen instead of overflowing it.
+  .Select-input {
+    max-width: 100%;
+  }
+}
+
+// One tab per section, like fof/upload's settings tabs: icon, bold label,
+// the open one underlined in the accent color.
+.wch-Tabs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 20px;
+  padding: 0 6px;
+  border-bottom: 2px solid var(--control-bg);
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+  // Tinted, like the preview and the save bar.
+  background: var(--control-bg);
+}
+
+.wch-Tabs-tab.Button {
+  gap: 6px;
+  padding: 11px 7px;
+  margin-bottom: -2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted-color);
+  font-weight: bold;
+
+  &:hover,
+  &:focus {
+    background: none;
+    color: var(--text-color);
+  }
+
+  &.wch-Tabs-tab--active {
+    color: var(--link-color);
+    border-bottom-color: var(--link-color);
+  }
+}
+
+// The section is defined at this level (not inherited).
+.wch-Tabs-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--link-color);
+}
+
+// The open section, under the tabs.
+.wch-Section {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+
+  > .Checkbox,
+  .Form-group {
+    margin-bottom: 15px;
+  }
+}
+
+// Thumbnail beside the fields, to keep the tab short.
+.wch-BackgroundForm {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+
+  > .wch-BackgroundForm-preview,
+  > .wch-LogoForm-thumb {
+    flex: 0 0 280px;
+  }
+
+  @media @phone {
+    flex-direction: column;
+    gap: 0;
+
+    > .wch-BackgroundForm-preview,
+    > .wch-LogoForm-thumb {
+      flex: none;
+      width: 100%;
+    }
+  }
+}
+
+.wch-BackgroundForm-fields {
+  flex: 1;
+  min-width: 0;
+
+  > .helpText:first-child {
+    margin-top: 0;
+  }
+}
+
+// The thumbnail opens the position modal.
+button.wch-BackgroundForm-preview {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: 2px solid var(--primary-color);
+  }
+}
+
+.wch-BackgroundForm-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 320px;
+  aspect-ratio: 16 / 6;
+  margin-bottom: 15px;
+  overflow: hidden;
+  border-radius: var(--border-radius);
+  background: var(--control-bg);
+  color: var(--control-color);
+
+  // The whole image, whatever its focal point (the live preview shows the crop).
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+// Focal point of the background image (position modal).
+.wch-FocalPicker {
+  text-align: center;
+}
+
+.wch-FocalPicker-image {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden; // clips the darkened outside of the frame
+  line-height: 0;
+  cursor: crosshair;
+  touch-action: none; // dragging with a finger moves the point, not the page
+  user-select: none;
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 55vh;
+  }
+}
+
+// What the chosen device shows; the rest of the image is darkened.
+.wch-FocalPicker-frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.wch-FocalPicker-marker {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.7);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.wch-PositionModal-devices {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+// Out of sight, at full size: only there to measure the hero.
+.wch-PositionModal-measure {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.wch-PositionModal-note {
+  margin: 8px 0 20px;
+  text-align: center;
+}
+
+.wch-PositionModal-xHelp {
+  margin-top: 10px;
+}
+
+.wch-FocalPicker-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 15px;
+
+  .Form-group {
+    margin-bottom: 0;
+  }
+
+  input {
+    width: 100px;
+  }
+}
+
+.wch-PositionModal-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+// The logo's size, under its thumbnail.
+.wch-LogoForm-thumb .helpText {
+  margin: 6px 0 15px;
+  text-align: center;
+}
+
+.wch-LogoForm-preview {
+  margin-bottom: 0;
+  // A mid-gray checkerboard, to see the logo's transparency: white and dark logos both show.
+  background-color: #b3b3b3;
+  background-image: conic-gradient(#999 25%, transparent 0 50%, #999 0 75%, transparent 0);
+  background-size: 16px 16px;
+
+  img {
+    padding: 10px;
+  }
+}
+
+// Position and size side by side, wrapping on small screens.
+.wch-LogoForm-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 40px;
+
+  > .Form-group {
+    margin-bottom: 0;
+  }
+
+  // Each help wraps under its own controls, so that the two stay side by side.
+  > .Form-group:first-child {
+    max-width: 600px;
+  }
+
+  > .Form-group:last-child {
+    max-width: 240px;
+  }
+}
+
+.wch-LogoForm-layout + .Form-group {
+  margin-top: 15px;
+}
+
+
+// Many choices: they wrap rather than overflow a small screen.
+.wch-ChoiceButtons {
+  flex-wrap: wrap;
+}
+
+.wch-ImageInput-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wch-ImageInput-url,
+.wch-OverlayForm-angle,
+.wch-OverlayForm-stop,
+.wch-HeightForm-input,
+.wch-AlphaColor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wch-ImageInput-url .FormControl {
+  flex: 1;
+  min-width: 0;
+}
+
+// The angle only: the direction list next to it is a FormControl too.
+.wch-OverlayForm-angle input.FormControl,
+.wch-OverlayForm-at {
+  width: 80px;
+}
+
+.wch-OverlayForm-stop {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.wch-AlphaColor-color {
+  width: 44px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--control-bg);
+  border-radius: var(--border-radius);
+  background: none;
+  cursor: pointer;
+}
+
+.wch-AlphaColor-opacity {
+  width: 140px;
+}
+
+.wch-AlphaColor-value {
+  min-width: 3em;
+  color: var(--muted-color);
+}
+
+.wch-HeightForm-custom {
+  display: flex;
+  flex-direction: row; // the core's Form-group is a column
+  flex-wrap: wrap;
+  gap: 15px 25px;
+
+  // The bounds, under the three fields.
+  .wch-HeightForm-bounds {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .FormControl {
+    width: 100px;
+  }
+
+  // The unit, not part of the bold label.
+  .wch-HeightForm-input > span {
+    font-weight: normal;
+  }
+}
+
+// Fixed rather than sticky: always at the bottom, even under a short tab (and
+// Flarum makes the body a scroll container on phones, where sticky never sticks).
+.wch-HeroesPage-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 10px 0;
+  background: var(--control-bg);
+  box-shadow: 0 -2px 6px var(--shadow-color);
+
+  // Beside the admin menu, which is a drawer below desktop.
+  @media @desktop-up {
+    left: var(--admin-pane-width);
+  }
+}
+
+// Lined up with the forms above.
+.wch-HeroesPage-controlsInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 900px;
+  margin: 0;
+}
+
+// Room for the fixed save bar (it can wrap on two lines on phones).
+.wch-HeroesPage-body {
+  padding-bottom: 80px;
+
+  @media @phone {
+    padding-bottom: 120px;
+  }
+}
+
+.wch-HeroesPage-unsaved {
+  color: var(--muted-color);
+  font-size: 13px;
+}
+
+.wch-BackgroundForm-warning {
+  margin-top: 10px;
+  color: var(--alert-color, var(--muted-color));
+
+  &::before {
+    content: '⚠ ';
+  }
+}
+
+.wch-OverlayForm-radial {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+// The four colors sit in the corners they start from.
+.wch-OverlayForm-corners {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: space-between;
+  gap: 15px 30px;
+  max-width: 560px;
+  padding: 12px;
+  border: 1px dashed var(--control-bg);
+  border-radius: var(--border-radius);
+}
+
+.wch-OverlayForm-corner {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  &--topRight,
+  &--bottomRight {
+    align-items: flex-end;
+  }
+}
+
+.wch-OverlayForm-cornerLabel {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  .wch-OverlayForm-corners {
+    grid-template-columns: 1fr;
+  }
+
+  .wch-OverlayForm-corner--topRight,
+  .wch-OverlayForm-corner--bottomRight {
+    align-items: flex-start;
+  }
+}
+
+// Live preview: stays in view while the sections below are edited.
+.wch-Preview {
+  position: sticky;
+  top: var(--header-height, 52px);
+  z-index: 2;
+  margin: 0 -10px 20px;
+  padding: 10px;
+  border-radius: var(--border-radius);
+  // Tinted, so that the hero stands out from the page.
+  background: var(--control-bg);
+  transition: box-shadow 0.2s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &--stuck {
+    box-shadow: 0 2px 6px var(--shadow-color);
+  }
+
+  @media @phone {
+    position: static;
+  }
+}
+
+.wch-Preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+
+  .Button.active {
+    background: var(--control-color);
+    color: var(--control-bg);
+  }
+}
+
+.wch-PositionModal-devices .Button.active,
+.wch-ChoiceButtons .Button.active {
+  background: var(--control-color);
+  color: var(--control-bg);
+}
+
+.wch-Preview-frame {
+  overflow: hidden;
+  border: 1px solid var(--control-bg);
+  border-radius: var(--border-radius);
+  background: var(--body-bg);
+}
+
+.wch-Preview-viewport {
+  margin: 0 auto;
+}
+
+// The forum's hero styles, which the admin does not load. Sized with
+// container queries on the hero, like the heights, so that each device
+// renders as it would at that width.
+.wch-PreviewHero {
+  background: var(--hero-bg);
+  text-align: center;
+  color: var(--contrast-color, var(--hero-color));
+
+  > .container {
+    width: auto;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: 1.5em;
+  }
+
+  .Hero-subtitle {
+    margin: 8px 0 0;
+    line-height: 1.5em;
+  }
+
+  // Decorative copy of the close button.
+  .Hero-close {
+    float: right;
+    padding: 8px;
+    margin: -10px -8px 0 0;
+    opacity: 0.5;
+  }
+
+  &--colored {
+    --hero-color: var(--body-bg);
+  }
+}
+
+// Flarum's discussion hero (core and flarum/tags styles, not loaded in the admin).
+// Kept less specific than the tag options of the common hero styles.
+.wch-PreviewHero .DiscussionHero-items {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  > li {
+    display: inline-block;
+  }
+}
+
+.wch-PreviewHero .DiscussionHero-title {
+  display: inline;
+  vertical-align: middle;
+}
+
+// flarum/tags puts the title on its own line.
+.wch-PreviewHero--tagged .DiscussionHero-items > .item-title {
+  display: block;
+  margin-top: 15px;
+}
+
+.wch-Preview-sampleTag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: normal;
+
+  .Select {
+    width: auto;
+  }
+}
+
+.wch-Preview-note {
+  margin: 8px 0 0;
+}
+
+@container (min-width: @screen-tablet) {
+  .wch-PreviewHero {
+    > .container {
+      padding-top: 40px;
+      padding-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 22px;
+    }
+
+    .Hero-subtitle {
+      font-size: 15px;
+    }
+  }
+}
+
+.wch-TextStyleForm .Checkbox + .Form-group {
+  margin-top: 10px;
+}
+
+// Welcome hero hidden once closed, like in Flarum.
+.wch-Preview-hidden {
+  margin: 0;
+  padding: 20px;
+  border: 1px dashed var(--control-bg);
+  text-align: center;
+  color: var(--muted-color);
+}
+
+.wch-SocialsForm-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wch-SocialsForm-icon {
+  width: 36px;
+  text-align: center;
+  font-size: 18px;
+}
+
+// Icon picker: a grid of icons, no text (names on hover).
+.wch-IconPicker {
+  .Dropdown-toggle {
+    width: 36px;
+    font-size: 18px;
+  }
+
+  .wch-IconPicker-menu {
+    grid-template-columns: repeat(6, 40px);
+    gap: 4px;
+    min-width: 0;
+    padding: 8px;
+
+    > li > .Button {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .Button.active {
+      background: var(--control-color);
+      color: var(--control-bg);
+    }
+  }
+
+  // Only when open: Flarum hides closed menus with display: none.
+  &.open .wch-IconPicker-menu {
+    display: grid;
+  }
+}
+
+// Space between a color switch and the color below it.
+.wch-HeroesPage-body .Checkbox--switch + .Form-group,
+.wch-HeroesPage-body .Checkbox--switch + .wch-AlphaColor {
+  margin-top: 12px;
+}
+
+.wch-SocialsForm-list {
+  width: 100%;
+}
+
+// Drag handle of a row.
+.wch-SocialsForm-handle {
+  width: 16px;
+  color: var(--muted-color);
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+// Where the dragged row will land.
+.wch-Sortable-ghost {
+  opacity: 0.4;
+}
+
+// Column captions, desktop only (the rows are a grid on phones).
+.wch-SocialsForm-head {
+  width: 100%;
+  margin-bottom: 4px;
+  color: var(--muted-color);
+  font-size: 12px;
+
+  .wch-SocialsForm-url {
+    min-width: 0;
+  }
+
+  @media @phone {
+    display: none !important;
+  }
+}
+
+// Fields side by side, each help wrapped under its own field.
+.wch-FieldsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 40px;
+  margin-bottom: 15px;
+
+  > .Form-group {
+    max-width: 300px;
+    margin-bottom: 0;
+  }
+}
+
+.wch-SocialsForm-iconInput,
+.wch-SocialsForm-label {
+  width: 150px;
+}
+
+.wch-SocialsForm-url {
+  flex: 1;
+  min-width: 200px;
+}
+
+// On phones: icon, class and label, then the link and the buttons.
+@media @phone {
+  .wch-SocialsForm-item {
+    display: grid;
+    grid-template-columns: 16px 36px minmax(0, 1fr) minmax(0, 1fr) repeat(3, 36px);
+  }
+
+  .wch-SocialsForm-iconInput,
+  .wch-SocialsForm-label,
+  .wch-SocialsForm-url {
+    width: auto;
+    min-width: 0;
+  }
+
+  .wch-SocialsForm-iconInput,
+  .wch-SocialsForm-url {
+    grid-column: ~"3 / 5";
+  }
+
+  .wch-SocialsForm-label {
+    grid-column: ~"5 / -1";
+  }
+}
+
+// The preview's links and buttons must not leave the admin.
+.wch-PreviewHero .wch-Socials-link,
+.wch-PreviewHero .wch-HeroButton {
+  pointer-events: none;
+}
+
+.wch-ButtonsForm-item {
+  // The Form-group is a flex column: take its whole width.
+  align-self: stretch;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid var(--control-bg);
+  border-radius: var(--border-radius);
+
+  // The switches and colors at the bottom of a card: room to tell them apart.
+  .Checkbox,
+  .wch-AlphaColor {
+    margin-bottom: 16px;
+  }
+}
+
+.wch-ButtonsForm-list {
+  align-self: stretch;
+}
+
+// A folded card: its header only.
+.wch-ButtonsForm-item:not(.wch-ButtonsForm-item--open) {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.wch-ButtonsForm-itemHeader {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  .wch-ButtonsForm-item--open & {
+    margin-bottom: 8px;
+  }
+}
+
+.wch-ButtonsForm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 12px;
+}
+
+.wch-ButtonsForm-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// On the tinted bars, plain buttons would vanish into the background.
+.wch-HeroesPage-controls,
+.wch-Preview-toolbar {
+  .Button:not(.Button--primary):not(.active) {
+    --button-bg: var(--body-bg);
+    --button-bg-disabled: var(--body-bg);
+  }
+}
+
+// What the section does, at the top of its tab.
+.wch-Section-intro {
+  margin: 0 0 15px;
+}
+
+// A small caption above a control (overlay colors: color, opacity, position).
+.wch-Legend {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wch-Legend-text {
+  color: var(--muted-color);
+  font-size: 12px;
+}
+
+.wch-AlphaColor-alpha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px; // lined up with the color input
+}
+
+// With captions, the controls line up on their bottom edge.
+.wch-AlphaColor:has(> .wch-Legend),
+.wch-OverlayForm-stop {
+  align-items: flex-end;
+}
+
+// Title and description fields, with their character count under their right edge.
+.wch-TextForm .FormControl:not(select),
+.wch-TextForm-count {
+  width: 100%;
+  max-width: 600px;
+}
+
+.wch-TextForm-count {
+  margin: 4px 0 0;
+  text-align: right;
+}
+
+// Alignment and position side by side, then the two sizes.
+.wch-TextStyleForm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 40px;
+
+  @media @phone {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Switches: bold label, and only the switch and its label are clickable (the
+// core's label spans the whole line).
+.wch-HeroesPage-body .Checkbox--switch {
+  width: fit-content;
+  max-width: 100%;
+  font-weight: bold;
+}
+
+.wch-ButtonsForm-handle {
+  width: 16px;
+  color: var(--muted-color);
+  text-align: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+// The card's title: opens or folds it.
+.wch-ButtonsForm-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  .icon {
+    width: 12px;
+    color: var(--muted-color);
+  }
+}
+
+// What the button looks like (not clickable).
+.wch-ButtonsForm-sample {
+  margin: 0 auto 0 8px;
+  pointer-events: none;
+
+  .wch-HeroButtons {
+    justify-content: flex-start;
+  }
+
+  .helpText {
+    margin: 0;
+  }
+}
